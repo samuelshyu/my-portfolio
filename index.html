@@ -41,6 +41,44 @@
         background-color: #213d32;
         color: white;
         border-radius: 28px;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .profile-photo-wrap {
+        flex: 0 0 auto;
+        text-align: center;
+      }
+
+      .profile-photo {
+        width: 150px;
+        height: 150px;
+        display: block;
+        object-fit: cover;
+        border: 4px solid #d8edc7;
+        border-radius: 50%;
+        background: #41674f;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      }
+
+      .profile-upload {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 6px 12px;
+        border: 1px solid #a9c49d;
+        border-radius: 999px;
+        color: #d8edc7;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .profile-upload:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+      }
+
+      #profileInput {
+        display: none;
       }
 
       header h1 {
@@ -335,6 +373,9 @@
 
         header {
           padding: 40px 24px;
+          flex-direction: column;
+          text-align: center;
+          gap: 18px;
         }
 
         header h1 {
@@ -523,9 +564,19 @@
     ========================================= -->
 
     <header id="home">
+      <div class="profile-photo-wrap">
+        <img
+          class="profile-photo"
+          id="profilePhoto"
+          alt="我的大頭照"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%2341674f'/%3E%3Ccircle cx='75' cy='58' r='27' fill='%23d8edc7'/%3E%3Cpath d='M29 139c5-34 24-51 46-51s41 17 46 51' fill='%23d8edc7'/%3E%3C/svg%3E"
+        />
+        <label class="profile-upload" for="profileInput">上傳大頭照</label>
+        <input id="profileInput" type="file" accept="image/*" />
+      </div>
       <h1>歡迎來到我的個人網站</h1>
 
-      <p>數學統計 × 資料分析 × 生成式 AI</p>
+        <p>數學統計 × 生成式 AI</p>
     </header>
 
     <!-- ========================================
@@ -691,13 +742,6 @@
           <li>Python（學習中）</li>
         </ul>
 
-        <h3>人工智慧應用</h3>
-
-        <ul>
-          <li>生成式 AI</li>
-          <li>AI 提示詞設計</li>
-          <li>AI 工作流程</li>
-        </ul>
       </section>
 
       <!-- 個人作品集 -->
@@ -829,6 +873,38 @@
       const about = document.getElementById("about");
 
       const aboutToggle = document.getElementById("aboutToggle");
+
+      const profileInput = document.getElementById("profileInput");
+
+      const profilePhoto = document.getElementById("profilePhoto");
+
+      try {
+        const savedProfilePhoto = localStorage.getItem("profilePhoto");
+
+        if (savedProfilePhoto) profilePhoto.src = savedProfilePhoto;
+      } catch (error) {
+        // 瀏覽器不允許儲存時，仍保留目前的大頭照預覽。
+      }
+
+      profileInput.addEventListener("change", function (event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.addEventListener("load", function () {
+          profilePhoto.src = reader.result;
+
+          try {
+            localStorage.setItem("profilePhoto", reader.result);
+          } catch (error) {
+            // 圖片過大或瀏覽器不允許儲存時，仍可正常預覽。
+          }
+        });
+
+        reader.readAsDataURL(file);
+      });
 
       // 02. 更新網站主題
 
